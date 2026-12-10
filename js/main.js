@@ -401,3 +401,58 @@
     }, true);
   }
 })();
+
+/* ============================================================
+   Blog category filters
+   Cards carry data-categories="slug slug". Buttons are built only
+   for categories that have at least one post, in the order below.
+   ============================================================ */
+(function () {
+  var bar = document.getElementById('blogFilters');
+  if (!bar) return;
+  var CATEGORIES = [
+    ['couples-counseling', 'Couples Counseling'],
+    ['individual-counseling', 'Individual Counseling'],
+    ['sex-therapy', 'Sex Therapy'],
+    ['infidelity-recovery', 'Infidelity Recovery'],
+    ['money-relationships', 'Money & Relationships'],
+    ['discernment-counseling', 'Discernment Counseling'],
+    ['premarital-counseling', 'Premarital Counseling'],
+    ['couples-therapy-intensives', 'Couples Therapy Intensives'],
+    ['porn-addiction-therapy', 'Porn Addiction Therapy']
+  ];
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-categories]'));
+  var used = {};
+  cards.forEach(function (card) {
+    card.getAttribute('data-categories').split(/\s+/).forEach(function (c) { if (c) used[c] = true; });
+  });
+  var shown = CATEGORIES.filter(function (c) { return used[c[0]]; });
+  if (!shown.length) return;
+
+  function makeButton(slug, label) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'blog-filters__btn';
+    b.textContent = label;
+    b.setAttribute('data-filter', slug);
+    b.setAttribute('aria-pressed', slug === 'all' ? 'true' : 'false');
+    bar.appendChild(b);
+  }
+  makeButton('all', 'All Posts');
+  shown.forEach(function (c) { makeButton(c[0], c[1]); });
+  bar.hidden = false;
+
+  bar.addEventListener('click', function (e) {
+    var btn = e.target.closest('.blog-filters__btn');
+    if (!btn) return;
+    var f = btn.getAttribute('data-filter');
+    bar.querySelectorAll('.blog-filters__btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    cards.forEach(function (card) {
+      var match = f === 'all' || (' ' + card.getAttribute('data-categories') + ' ').indexOf(' ' + f + ' ') !== -1;
+      card.hidden = !match;
+      if (match) card.classList.add('is-visible');
+    });
+  });
+})();
